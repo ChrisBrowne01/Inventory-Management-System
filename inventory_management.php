@@ -43,21 +43,29 @@ $inventory = [
  */
 // function to display the current inventory.
 function displayInventory($inventory, $dicountAllowed = false): void {
+
   echo "------------------------------------------------------\n";
   echo "Item         Quantity        Price        Total Value\n";
   echo "------------------------------------------------------\n";
   
+  $totalInventoryValue = 0;
   $discountRate = 0.10;
   
   // Use a foreach loop to iterate through the inventory items.
   foreach ($inventory as $item) {
+    
+    
     // Boolean check for discount
     if ($dicountAllowed === true) {
       $price = $item['price'] - $discountRate;
     }
+    // Handle invalid quantities to ensure they are not negative
+    $quantity = max(0, $item['quantity']);
+
     // Calculate and display the total value of each item
-    $itemTotalValue = $item['quantity'] * $item['price'];
-    
+    $itemTotalValue = $quantity * $item['price'];
+    $totalInventoryValue += $itemTotalValue;
+
     printf(
       "%-12s %-12d %-12s %-12s\n",
       $item['item_name'],
@@ -68,7 +76,7 @@ function displayInventory($inventory, $dicountAllowed = false): void {
   }
 
   echo "------------------------------------------------------\n";
-
+  printf("Total Inventory Value: $%s\n", number_format($totalInventoryValue, 2));
 }
 /**
  * Calculate and display the total value of the entire inventory.
@@ -123,8 +131,13 @@ function checkLowStock($inventory, $threshold) {
   echo "Items with stock below $threshold:\n";
   foreach($inventory as $item) {
     if ($item['quantity'] < $threshold) {
-      echo $item['item_name'] . ": " . $item['quantity'] . "\n";
+      continue;
     }
+    echo $item['item_name'] . ": " . $item['quantity'] . "\n";
+    $lowStockItems = true;
+  }
+  if (!$lowStockItems) {
+    echo "No items are currently low on stock.\n";
   }
 }
 
@@ -136,10 +149,21 @@ function checkLowStock($inventory, $threshold) {
 */
 function applyDiscount(&$inventory, $discountRate) {
   echo "\nApplying " . ($discountRate * 100) . "% discount to all items:\n";
-  foreach ($inventory as $item) {
-    $discountRate = 0.10;
-    $discountedItem = $item['price'] - $discountRate;
-    echo $item['item_name'] . ":\t$" . number_format($item['price'], 2) . " -> $" . number_format($discountedItem, 2) . "\n";
+  
+  // Use a for loop to iterate through the array by index-based looping 
+  // which is a simple and effective way to modify the array directly.
+  for($i = 0; $i < count($inventory); $i++) {
+    $origionalPrice = $inventory[$i]['price'];
+    $newPrice = $origionalPrice * (1 - $discountRate);
+    $inventory[$i]['price'] = round($newPrice, 2);
+
+    printf(
+      "%s: $%s -> $%s\n",
+      $inventory[$i]['item_name'],
+      number_format($origionalPrice, 2),
+      number_format($inventory[$i]['price'], 2)
+    );
+    // echo  . ":\t$" . number_format($item['price'], 2) . " -> $" . number_format($discountedItem, 2) . "\n";
   }
 }
 
@@ -149,11 +173,8 @@ echo "Welcome to the Inventory Management System\n\n";
 // Display Initial Inventory
 echo "Current Inventory:\n";
 displayInventory($inventory);
-$total = calculateInventoryTotal($inventory);
-echo "Total Inventory Value: $" . number_format($total, 2);
-
 // Perform sample updates
-echo "\n\nUpdating inventory...\n";
+echo "\nUpdating inventory...\n";
 updateQuantity($inventory, "Apple", 200);
 updateQuantity($inventory, "Banana", 170);
 updateQuantity($inventory, "Pie", 200);
@@ -168,6 +189,4 @@ applyDiscount($inventory, 0.10);
 // Display final updated inventory
 echo "\nFinal Inventory:\n";
 displayInventory($inventory, true);
-$total = calculateInventoryTotal($inventory, true);
-echo "Total Inventory Value: $" . number_format($total, 2);
 ?>
