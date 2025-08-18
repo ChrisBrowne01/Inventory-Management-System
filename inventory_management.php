@@ -51,9 +51,6 @@ function displayInventory($inventory, $dicountAllowed = false): void {
   
   // Use a foreach loop to iterate through the inventory items.
   foreach ($inventory as $item) {
-    // $quantity = $item['quantity'];
-    // $price = $item['price'];
-    
     // Boolean check for discount
     if ($dicountAllowed === true) {
       $price = $item['price'] - $discountRate;
@@ -68,7 +65,6 @@ function displayInventory($inventory, $dicountAllowed = false): void {
       "$" . number_format($item['price'], 2),
       "$" . number_format($itemTotalValue, 2)
     );
-    // echo $item['item_name'] . "\t\t" . $item['quantity'] . "\t     $" . number_format($item['price'], 2) . "\t  $" . number_format($itemTotalValue, 2) . "\n";    
   }
 
   echo "------------------------------------------------------\n";
@@ -124,7 +120,6 @@ function updateQuantity(&$inventory, $itemName, $newQuantity) {
  * @param int $threshold The stock threshold.
 */
 function checkLowStock($inventory, $threshold) {
-  echo "\nChecking low stock items...\n";
   echo "Items with stock below $threshold:\n";
   foreach($inventory as $item) {
     if ($item['quantity'] < $threshold) {
@@ -140,6 +135,7 @@ function checkLowStock($inventory, $threshold) {
  * @param float $discountRate The discount rate (e.g., 0.10 for 10%).
 */
 function applyDiscount(&$inventory, $discountRate) {
+  echo "\nApplying " . ($discountRate * 100) . "% discount to all items:\n";
   foreach ($inventory as $item) {
     $discountRate = 0.10;
     $discountedItem = $item['price'] - $discountRate;
@@ -147,27 +143,31 @@ function applyDiscount(&$inventory, $discountRate) {
   }
 }
 
+// Title
 echo "Welcome to the Inventory Management System\n\n";
 
+// Display Initial Inventory
 echo "Current Inventory:\n";
 displayInventory($inventory);
-echo "------------------------------------------------------\n";
 $total = calculateInventoryTotal($inventory);
 echo "Total Inventory Value: $" . number_format($total, 2);
 
+// Perform sample updates
 echo "\n\nUpdating inventory...\n";
 updateQuantity($inventory, "Apple", 200);
 updateQuantity($inventory, "Banana", 170);
 updateQuantity($inventory, "Pie", 200);
 
+// Check for low stock items
+echo "\nChecking low stock items...\n";
 checkLowStock($inventory, 100);
 
-echo "\nApplying 10% discount to all items:\n";
+// Apply discount
 applyDiscount($inventory, 0.10);
 
+// Display final updated inventory
 echo "\nFinal Inventory:\n";
 displayInventory($inventory, true);
-echo "------------------------------------------------------\n";
 $total = calculateInventoryTotal($inventory, true);
 echo "Total Inventory Value: $" . number_format($total, 2);
 ?>
