@@ -42,23 +42,16 @@ $inventory = [
  * @param bool $discountAllowed The check for discount
  */
 // function to display the current inventory.
-function displayInventory($inventory, $dicountAllowed = false): void {
+function displayInventory($inventory): void {
 
   echo "------------------------------------------------------\n";
   echo "Item         Quantity        Price        Total Value\n";
   echo "------------------------------------------------------\n";
   
   $totalInventoryValue = 0;
-  $discountRate = 0.10;
-  
+
   // Use a foreach loop to iterate through the inventory items.
   foreach ($inventory as $item) {
-    
-    
-    // Boolean check for discount
-    if ($dicountAllowed === true) {
-      $price = $item['price'] - $discountRate;
-    }
     // Handle invalid quantities to ensure they are not negative
     $quantity = max(0, $item['quantity']);
 
@@ -78,24 +71,6 @@ function displayInventory($inventory, $dicountAllowed = false): void {
   echo "------------------------------------------------------\n";
   printf("Total Inventory Value: $%s\n", number_format($totalInventoryValue, 2));
 }
-/**
- * Calculate and display the total value of the entire inventory.
- * @param array $inventory The inventory array.
- * @param bool $discountAllowed The check for discount
- */
-function calculateInventoryTotal($inventory, $dicountAllowed = false) {
-  $inventoryTotal = 0;
-  $discountRate = 0.10;
-  foreach ($inventory as $details) {
-    // Handle invalid quantities to ensure they are not negative
-    $quantity = max(0, $details['quantity']);
-    $inventoryTotal += $details['price'] * $quantity;
-  }
-  if ($dicountAllowed === true) {
-    return $inventoryTotal -= $inventoryTotal * $discountRate;
-  }
-  return $inventoryTotal;
-}
 
 # --- 3. Implement Update Function ---
 /**
@@ -107,6 +82,8 @@ function calculateInventoryTotal($inventory, $dicountAllowed = false) {
 function updateQuantity(&$inventory, $itemName, $newQuantity) {
   $itemFound = false; 
   $i  = 0;
+
+  // Use a while loop with an index to find and update the item.
   while ($i < count($inventory)) {
     if ($inventory[$i]['item_name'] === $itemName) {
       $inventory[$i]['quantity'] = $newQuantity;
@@ -129,8 +106,9 @@ function updateQuantity(&$inventory, $itemName, $newQuantity) {
 */
 function checkLowStock($inventory, $threshold) {
   echo "Items with stock below $threshold:\n";
+  $lowStockItems = false;
   foreach($inventory as $item) {
-    if ($item['quantity'] < $threshold) {
+    if ($item['quantity'] >= $threshold) {
       continue;
     }
     echo $item['item_name'] . ": " . $item['quantity'] . "\n";
@@ -188,5 +166,5 @@ applyDiscount($inventory, 0.10);
 
 // Display final updated inventory
 echo "\nFinal Inventory:\n";
-displayInventory($inventory, true);
+displayInventory($inventory);
 ?>
